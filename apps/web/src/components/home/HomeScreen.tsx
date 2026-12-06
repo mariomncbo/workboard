@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AppHeader } from "@/components/workspace/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDeletionDialog } from "@/components/ui/ConfirmDeletionDialog";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { GlassButton, GlassSearchField } from "@/components/ui/Glass";
 import { Icon } from "@/components/ui/Icon";
+import { useZoom } from "@/components/zoom/ZoomProvider";
 import { boardDeletionMessage, sortAndFilterBoards, type Board, type BoardSummary } from "@/lib/data/boards";
 import { useUndoShortcuts } from "@/lib/useUndoShortcuts";
 import { BoardCard } from "./BoardCard";
@@ -24,6 +25,7 @@ export function HomeScreen({ initialBoards, initialSummaries }: HomeScreenProps)
   const { undoManager, undoMessage } = useUndoShortcuts();
   const home = useHome({ boards: initialBoards, summaries: initialSummaries }, undoManager);
   const { boards, summaryOf } = home;
+  const { zoom } = useZoom();
   const [searchText, setSearchText] = useState("");
   const [editor, setEditor] = useState<BoardEditorMode | null>(null);
   const [deletion, setDeletion] = useState<Board | null>(null);
@@ -74,7 +76,7 @@ export function HomeScreen({ initialBoards, initialSummaries }: HomeScreenProps)
             <p className={styles.emptyText}>Prueba con otro nombre.</p>
           </div>
         ) : (
-          <ul className={styles.grid} aria-label="Tableros">
+          <ul className={styles.grid} style={{ "--home-zoom": zoom.home } as CSSProperties} aria-label="Tableros">
             {visibleBoards.map((board) => (
               <BoardCard
                 key={board.id}

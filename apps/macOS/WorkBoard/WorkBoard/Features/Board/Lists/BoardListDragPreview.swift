@@ -8,6 +8,9 @@ struct BoardListDragPreview: View {
 
     private static let maximumVisibleTasks = 12
 
+    /// The board zoom, so the list keeps its size when it is picked up.
+    @AppStorage(ContentZoom.board.storageKey) private var zoom = ContentZoom.actualSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
             HStack(spacing: Spacing.s2) {
@@ -48,6 +51,7 @@ struct BoardListDragPreview: View {
             RoundedRectangle(cornerRadius: Radius.md)
                 .strokeBorder(list.style.border, lineWidth: 1)
         }
+        .zoomed(zoom)
         .rotationEffect(.degrees(-1.5))
         .elevation(.lift)
         .padding(Spacing.s3)

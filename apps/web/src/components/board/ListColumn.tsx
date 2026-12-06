@@ -5,10 +5,12 @@ import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { useContextMenu, type ContextMenuItem } from "@/components/ui/ContextMenu";
 import { IconButton } from "@/components/ui/IconButton";
+import { useZoom } from "@/components/zoom/ZoomProvider";
 import { cx } from "@/lib/cx";
 import { LIST_NAME_MAX_LENGTH, LIST_STYLES, LIST_STYLE_NAMES, type BoardList, type BoardListStyle } from "@/lib/data/lists";
 import type { BoardTask } from "@/lib/data/tasks";
 import type { PaletteColor } from "@/lib/palette";
+import { unzoomTransform } from "@/lib/zoom";
 import { AddTaskField } from "./AddTaskField";
 import { TaskCard, TaskCardFace } from "./TaskCard";
 import styles from "./board.module.css";
@@ -56,6 +58,7 @@ export function ListColumn({
 }: ListColumnProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: list.id, data: { type: "list" }, attributes: { roleDescription: "lista" } });
+  const { zoom } = useZoom();
   const [isRenaming, setIsRenaming] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -86,7 +89,8 @@ export function ListColumn({
     <section
       ref={setNodeRef}
       className={cx(styles.list, listTheme(list.style), isDragging && styles.placeholder)}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      // dnd-kit measures on screen; the list is zoomed.
+      style={{ transform: CSS.Translate.toString(unzoomTransform(transform, zoom.board)), transition }}
       aria-label={list.name}
       data-drop-target={isDropTarget || undefined}
       onContextMenu={onContextMenu}

@@ -3,9 +3,11 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useContextMenu } from "@/components/ui/ContextMenu";
+import { useZoom } from "@/components/zoom/ZoomProvider";
 import { cx } from "@/lib/cx";
 import type { BoardTask } from "@/lib/data/tasks";
 import { PALETTE_COLORS, PALETTE_COLOR_NAMES, paletteVar, type PaletteColor } from "@/lib/palette";
+import { unzoomTransform } from "@/lib/zoom";
 import styles from "./board.module.css";
 
 const COLOR_OPTIONS = [
@@ -42,6 +44,7 @@ export function TaskCard({ task, onOpen, onSetColor, onDelete }: TaskCardProps) 
     data: { type: "task" },
     attributes: { roleDescription: "tarea" },
   });
+  const { zoom } = useZoom();
 
   const { onContextMenu, menu } = useContextMenu([
     { label: "Abrir", icon: "arrowUpRight", onSelect: onOpen },
@@ -64,7 +67,8 @@ export function TaskCard({ task, onOpen, onSetColor, onDelete }: TaskCardProps) 
         {...attributes}
         {...listeners}
         className={cx(styles.taskButton, isDragging && styles.placeholder)}
-        style={{ transform: CSS.Translate.toString(transform), transition }}
+        // dnd-kit measures on screen; the element is zoomed.
+        style={{ transform: CSS.Translate.toString(unzoomTransform(transform, zoom.board)), transition }}
         onClick={onOpen}
         onContextMenu={onContextMenu}
         aria-label={task.color ? `${task.name}, ${PALETTE_COLOR_NAMES[task.color]}` : task.name}

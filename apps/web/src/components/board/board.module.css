@@ -66,7 +66,7 @@
 .listsRow {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: calc(var(--space-3) * var(--board-zoom, 1));
   height: 100%;
   width: max-content;
   /* Room at the bottom for the floating bar. */
@@ -150,6 +150,12 @@
   --list-field: var(--list-dark-field);
   --list-border: var(--border);
   color: var(--list-text);
+}
+
+/* Lists and the dragged task follow the board zoom of Configuración. */
+.list,
+.zoomed {
+  zoom: var(--board-zoom, 1);
 }
 
 .list {

@@ -36,8 +36,13 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* Larger cards (zoom in Configuración) fit fewer to a row. */
+  grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--home-zoom, 1)), 1fr));
   gap: var(--space-5);
+}
+
+.grid > li {
+  zoom: var(--home-zoom, 1);
 }
 
 .emptyState {

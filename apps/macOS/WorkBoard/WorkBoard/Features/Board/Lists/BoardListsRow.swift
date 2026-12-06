@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The board's lists side by side, scrolling horizontally. Lists and tasks are dragged and
-/// dropped: a list onto another list, a task within its list or to another one.
+/// dropped: a list onto another list, a task within its list or to another one. Lists follow
+/// the board zoom of Settings.
 struct BoardListsRow: View {
     let model: BoardModel
     let onRename: (BoardList, String) -> Void
@@ -11,9 +12,11 @@ struct BoardListsRow: View {
     let onSetTaskColor: (BoardTask, PaletteColor?) -> Void
     let onDeleteTask: (BoardTask) -> Void
 
+    @AppStorage(ContentZoom.board.storageKey) private var zoom = ContentZoom.actualSize
+
     var body: some View {
         ScrollView(.horizontal) {
-            HStack(alignment: .top, spacing: Spacing.s3) {
+            HStack(alignment: .top, spacing: Spacing.s3 * zoom) {
                 ForEach(model.lists) { list in
                     BoardListView(
                         list: list,
@@ -32,6 +35,7 @@ struct BoardListsRow: View {
                             model.moveList(listID, onto: list.id)
                         }
                     )
+                    .zoomed(zoom)
                 }
             }
             .padding(.horizontal, Spacing.s5)

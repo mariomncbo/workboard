@@ -16,23 +16,58 @@
   color: var(--text-tertiary);
 }
 
-.comingSoon {
+.settingsSection {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-5) 0;
-  text-align: center;
-  color: var(--text-secondary);
+  gap: var(--space-2);
 }
 
-.comingSoonTitle {
-  margin: 4px 0 0;
-  font: var(--text-title3);
+.settingsSectionTitle {
+  margin: 0;
+  font: var(--text-headline);
   color: var(--text-primary);
 }
 
-.comingSoonText {
+.settingsGroup {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  background: var(--bg-component);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.settingsRow {
+  display: grid;
+  grid-template-columns: 1fr 140px 44px auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.settingsRow + .settingsRow {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settingsLabel {
+  font: var(--text-body);
+  color: var(--text-primary);
+}
+
+.zoomSlider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent-solid);
+}
+
+.zoomValue {
+  font: var(--text-callout);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.settingsFootnote {
   margin: 0;
   font: var(--text-callout);
+  color: var(--text-tertiary);
 }

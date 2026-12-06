@@ -3,7 +3,7 @@
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { BoardEditorModal } from "@/components/home/BoardEditorModal";
 import { AppHeader } from "@/components/workspace/AppHeader";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { GlassButton } from "@/components/ui/Glass";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
+import { useZoom } from "@/components/zoom/ZoomProvider";
 import { cx } from "@/lib/cx";
 import { boardDeletionMessage, type Board } from "@/lib/data/boards";
 import type { BoardList } from "@/lib/data/lists";
@@ -40,6 +41,7 @@ export function BoardScreen(initial: { board: Board; lists: BoardList[]; tasks: 
   const { undoManager, undoMessage } = useUndoShortcuts();
   const board = useBoard(initial, undoManager);
   const dnd = useBoardDragAndDrop(board);
+  const { zoom } = useZoom();
   const [modal, setModal] = useState<Modal | null>(null);
   const [deletion, setDeletion] = useState<Deletion | null>(null);
   const [openPanel, setOpenPanel] = useState<BoardPanel | null>(null);
@@ -94,7 +96,12 @@ export function BoardScreen(initial: { board: Board; lists: BoardList[]; tasks: 
   return (
     <div
       className={cx(styles.screen, isColored && styles.screenColored)}
-      style={isColored ? { background: paletteVar(board.board.background as Exclude<typeof board.board.background, "dots">) } : undefined}
+      style={
+        {
+          "--board-zoom": zoom.board,
+          background: isColored ? paletteVar(board.board.background as Exclude<typeof board.board.background, "dots">) : undefined,
+        } as CSSProperties
+      }
     >
       {openPanel && <SidePanel panel={openPanel} onClose={() => setOpenPanel(null)} />}
 
@@ -159,7 +166,7 @@ export function BoardScreen(initial: { board: Board; lists: BoardList[]; tasks: 
               </SortableContext>
               <DragOverlay>
                 {draggedTask ? (
-                  <div className={listTheme(board.lists.find((list) => list.id === draggedTask.listId)?.style)}>
+                  <div className={cx(styles.zoomed, listTheme(board.lists.find((list) => list.id === draggedTask.listId)?.style))}>
                     <TaskCardFace task={draggedTask} className={styles.lifted} />
                   </div>
                 ) : draggedList ? (
