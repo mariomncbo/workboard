@@ -10,8 +10,8 @@ import styles from "./board.module.css";
 
 /**
  * The only way to create a task: "Añade una tarea" at the bottom of a list turns into a
- * field with "Añadir" and ✕. After adding, the field stays open for the next task. The
- * button only shows while the pointer is over its list, and keeps its space.
+ * field with "Añadir" and ✕. After adding, the field closes and the button comes back
+ * with the focus. The button only shows while the pointer is over its list, and keeps its space.
  */
 export function AddTaskField({ listName, onAdd }: { listName: string; onAdd: (name: string) => Promise<void> }) {
   const errorId = useId();
@@ -20,6 +20,8 @@ export function AddTaskField({ listName, onAdd }: { listName: string; onAdd: (na
   const [text, setText] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Whether the button takes the focus when it comes back after adding a task. */
+  const [focusButton, setFocusButton] = useState(false);
 
   const name = cleanTaskName(text);
   const canAdd = name.length > 0 && Array.from(name).length <= TASK_NAME_MAX_LENGTH && !isAdding;
@@ -37,11 +39,13 @@ export function AddTaskField({ listName, onAdd }: { listName: string; onAdd: (na
     try {
       await onAdd(name);
       setText("");
+      setFocusButton(true);
+      setIsEditing(false);
     } catch (failure) {
       setError(failure instanceof DataFailureError ? failure.message : dataFailureMessage("unexpected"));
+      fieldRef.current?.focus();
     } finally {
       setIsAdding(false);
-      fieldRef.current?.focus();
     }
   }
 
@@ -57,7 +61,15 @@ export function AddTaskField({ listName, onAdd }: { listName: string; onAdd: (na
 
   if (!isEditing) {
     return (
-      <button type="button" className={styles.addTask} onClick={() => setIsEditing(true)}>
+      <button
+        type="button"
+        className={styles.addTask}
+        autoFocus={focusButton}
+        onClick={() => {
+          setFocusButton(false);
+          setIsEditing(true);
+        }}
+      >
         <Icon name="plus" /> Añade una tarea
       </button>
     );

@@ -133,15 +133,15 @@ export async function createList(page: Page, name: string) {
 /** Adds tasks to a list with "Añade una tarea". */
 export async function addTasks(page: Page, listName: string, names: string[]) {
   const list = page.getByRole("region", { name: listName });
-  await list.hover();
-  await list.getByRole("button", { name: "Añade una tarea" }).click();
   const field = list.getByRole("textbox", { name: `Nombre de la nueva tarea en ${listName}` });
   for (const name of names) {
+    await list.hover();
+    await list.getByRole("button", { name: "Añade una tarea" }).click();
     await field.fill(name);
     await field.press("Enter");
     await expect(list.getByRole("button", { name, exact: true })).toBeVisible();
+    await expect(field).toBeHidden();
   }
-  await field.press("Escape");
 }
 
 /** Task names of each list, in order. */
