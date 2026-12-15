@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Multi-line version of `FormField`, for descriptions. Grows from 3 to 6 lines.
@@ -10,7 +11,6 @@ struct FormTextArea: View {
     var prompt: LocalizedStringKey?
 
     @FocusState private var isFocused: Bool
-    @State private var selection: TextSelection?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -25,7 +25,7 @@ struct FormTextArea: View {
                 }
             }
 
-            TextField(title, text: $text, selection: $selection, prompt: prompt.map { Text($0).foregroundStyle(Color.textTertiary) }, axis: .vertical)
+            TextField(title, text: $text, prompt: prompt.map { Text($0).foregroundStyle(Color.textTertiary) }, axis: .vertical)
                 .lineLimit(3...6)
                 .textFieldStyle(.plain)
                 .font(.body)
@@ -53,16 +53,10 @@ struct FormTextArea: View {
         }
     }
 
-    /// Replaces the selection with a line break and leaves the cursor after it.
+    /// Asks the field editor for a line break, as Option-Return does: it replaces the
+    /// selection, leaves the cursor after it and can be undone.
+    /// AppKit: SwiftUI has no way to insert text at the cursor of a `TextField`.
     private func insertLineBreak() {
-        let range: Range<String.Index>
-        if case .selection(let selected) = selection?.indices {
-            range = selected
-        } else {
-            range = text.endIndex..<text.endIndex
-        }
-        let offset = text.distance(from: text.startIndex, to: range.lowerBound)
-        text.replaceSubrange(range, with: "\n")
-        selection = TextSelection(insertionPoint: text.index(text.startIndex, offsetBy: offset + 1))
+        NSApp.sendAction(#selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)), to: nil, from: nil)
     }
 }
