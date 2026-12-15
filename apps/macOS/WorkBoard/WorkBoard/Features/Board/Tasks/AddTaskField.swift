@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The only way to create a task: "Añade una tarea" at the bottom of a list turns into a
-/// field with "Añadir" and ✕. After adding, the field stays open for the next task.
+/// field with "Añadir" and ✕. After adding, the field closes and the button comes back.
 /// The button only shows while the pointer is over its list; it keeps its space so the
 /// list does not change height.
 struct AddTaskField: View {
@@ -119,7 +119,7 @@ struct AddTaskField: View {
             do {
                 try await onAdd(name)
                 text = ""
-                isFocused = true
+                isEditing = false
             } catch {
                 failure = error as? DataFailure ?? .unexpected
             }
